@@ -17,3 +17,6 @@ Panel statistik akurasi real-time: total tembakan dan persentase akurasi.
 | ship-player.png | [Eucaiyp] | https://www.flaticon.com/free-icon/battleship_1399629 |
 | explosion.png | [Paul J.] | https://www.flaticon.com/free-icon/explosion_9209998 |
 | splash.png | [Magnific] | https://www.flaticon.com/free-icon/splash_4534924 |
+
+nama : Yohanes Risky Putra  Helben Mbira 
+nim : 42530014
