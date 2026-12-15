@@ -34,6 +34,7 @@ body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 20
 /* Kontrol & Log */
 .control-section { max-width: 780px; margin: 0 auto; text-align: center; }
 .btn-primary { background: #10b981; color: #0f172a; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.stats { margin-top: 12px; }
 .log-wrapper { background: #1e293b; margin-top: 16px; padding: 14px; border-radius: 10px; text-align: left; }
 #battle-log { list-style: none; max-height: 140px; overflow-y: auto; margin-top: 8px; font-size: 13px; }
 #battle-log li { padding: 4px 0; border-bottom: 1px solid #334155; }

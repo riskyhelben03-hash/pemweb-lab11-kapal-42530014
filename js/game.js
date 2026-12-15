@@ -1,4 +1,4 @@
-// 1. Seleksi Simpul DOM Utama menggunakan ES6 const
+// Seleksi simpul DOM utama
 const GRID_SIZE = 8;
 const boardPlayerEl = document.querySelector('#board-player');
 const boardBotEl    = document.querySelector('#board-bot');
@@ -8,7 +8,7 @@ const turnStatusEl  = document.querySelector('#turn-indicator');
 const battleLogEl   = document.querySelector('#battle-log');
 const resultModalEl = document.querySelector('#result-modal');
 
-// Konfigurasi Armada Kapal (Array of Objects ES6+)
+// Konfigurasi armada kapal
 const FLEET_CONFIG = [
   { name: 'Kapal Induk', size: 4 },
   { name: 'Kapal Penjelajah', size: 3 },
@@ -16,16 +16,17 @@ const FLEET_CONFIG = [
   { name: 'Kapal Selam', size: 2 }
 ];
 
-// Fungsi Pembangkit Matriks Grid DOM Dinamis
+let state = {};
+let botTimer = null;
+
+// Pembangkit grid DOM dinamis
 const renderOceanGrid = (containerEl, owner) => {
-  // DocumentFragment: peramban cukup 1x layout reflow
   const fragment = document.createDocumentFragment();
 
   for (let row = 0; row < GRID_SIZE; row++) {
     for (let col = 0; col < GRID_SIZE; col++) {
       const cell = document.createElement('div');
       cell.classList.add('cell');
-      // Metadata koordinat lewat dataset API
       cell.dataset.row = row;
       cell.dataset.col = col;
       cell.dataset.owner = owner;
@@ -35,9 +36,6 @@ const renderOceanGrid = (containerEl, owner) => {
 
   containerEl.replaceChildren(fragment);
 };
-
-// Status permainan
-let state = {};
 
 const createEmptyMatrix = () =>
   Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
@@ -65,7 +63,6 @@ const placeShipsRandomly = (matrix, boardEl, revealShips) => {
           matrix[r][c] = { shipName: name, hit: false };
 
           if (revealShips) {
-            // Selektor atribut: cari sel berdasarkan data-row dan data-col
             const targetCell = boardEl.querySelector(
               `[data-row="${r}"][data-col="${c}"]`
             );
@@ -81,12 +78,9 @@ const placeShipsRandomly = (matrix, boardEl, revealShips) => {
   });
 };
 
-let botTimer = null;
-
 const addBattleLog = (message) => {
   const li = document.createElement('li');
   const time = new Date().toLocaleTimeString('id-ID');
-  // textContent (bukan innerHTML) agar aman dari XSS
   li.textContent = `[${time}] ${message}`;
   battleLogEl.prepend(li);
 };
@@ -94,6 +88,14 @@ const addBattleLog = (message) => {
 const updateScoreboard = () => {
   playerHpEl.textContent = state.playerHp;
   botHpEl.textContent = state.botHp;
+
+  // Statistik akurasi pemain
+  const totalShots = state.botShots.flat().filter(Boolean).length;
+  const hits = 11 - state.botHp;
+  const accuracy = totalShots ? Math.round((hits / totalShots) * 100) : 0;
+
+  document.querySelector('#total-shots').textContent = totalShots;
+  document.querySelector('#accuracy').textContent = `${accuracy}%`;
 };
 
 const showGameOverModal = (isPlayerWin) => {
@@ -156,7 +158,7 @@ const executeBotTurn = () => {
   }
 };
 
-// EVENT DELEGATION: cukup 1 listener pada #board-bot
+// Event delegation: 1 listener untuk 64 petak
 boardBotEl.addEventListener('click', (event) => {
   if (!state.isPlayerTurn || state.isGameOver) return;
 
@@ -192,7 +194,6 @@ boardBotEl.addEventListener('click', (event) => {
 });
 
 const initGame = () => {
-  // Batalkan giliran bot yang masih menunggu saat permainan diulang
   clearTimeout(botTimer);
 
   state = {
