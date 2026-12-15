@@ -36,6 +36,52 @@ const renderOceanGrid = (containerEl, owner) => {
   containerEl.replaceChildren(fragment);
 };
 
-// SEMENTARA untuk tes, dihapus di Langkah 5
+// Status permainan
+let state = {};
+
+const createEmptyMatrix = () =>
+  Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+
+const placeShipsRandomly = (matrix, boardEl, revealShips) => {
+  FLEET_CONFIG.forEach(({ name, size }) => {
+    let placed = false;
+
+    while (!placed) {
+      const isHorizontal = Math.random() < 0.5;
+      const startRow = Math.floor(Math.random() * GRID_SIZE);
+      const startCol = Math.floor(Math.random() * GRID_SIZE);
+      const coords = [];
+
+      for (let i = 0; i < size; i++) {
+        const r = isHorizontal ? startRow : startRow + i;
+        const c = isHorizontal ? startCol + i : startCol;
+        if (r < GRID_SIZE && c < GRID_SIZE && matrix[r][c] === null) {
+          coords.push({ r, c });
+        }
+      }
+
+      if (coords.length === size) {
+        coords.forEach(({ r, c }) => {
+          matrix[r][c] = { shipName: name, hit: false };
+
+          if (revealShips) {
+            // Selektor atribut: cari sel berdasarkan data-row dan data-col
+            const targetCell = boardEl.querySelector(
+              `[data-row="${r}"][data-col="${c}"]`
+            );
+            const shipImg = document.createElement('img');
+            shipImg.src = 'assets/images/ship-player.png';
+            shipImg.alt = name;
+            targetCell.appendChild(shipImg);
+          }
+        });
+        placed = true;
+      }
+    }
+  });
+};
+
+// SEMENTARA untuk tes, dihapus di Langkah 6
 renderOceanGrid(boardPlayerEl, 'player');
 renderOceanGrid(boardBotEl, 'bot');
+placeShipsRandomly(createEmptyMatrix(), boardPlayerEl, true);
